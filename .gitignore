@@ -1,0 +1,24 @@
+# Entornos virtuales y gestores de paquetes
+
+.venv/ venv/ env/ .uv/ uv.lock
+
+# Caché de Python
+
+**pycache**/ \*.py\[cod\] \*\$py.class \*.so .Python \*.egg-info/ dist/ build/
+
+# Datasets locales pesados (se respaldan en Google Drive)
+
+data/raw/\* data/split/\* data/out_of_class/\* data/real_world/\* !data/\*\*/.gitkeep
+
+# Pesos binarios pesados de modelos entrenados (se respaldan en Google Drive)
+
+models/_.keras models/_.h5 !models/\*.json
+
+# Logs y temporales de entrenamiento
+
+logs/ \*.log .DS_Store Thumbs.db
+
+# IDEs y editores
+
+.vscode/ .idea/ \*.swp \*.swo
+

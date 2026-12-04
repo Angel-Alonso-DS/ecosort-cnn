@@ -1,0 +1,8 @@
+# Python 3.11.6 (el mismo entorno usado en clase)
+tensorflow==2.21.0
+keras==3.13.2
+numpy==2.4.4
+opencv-python==4.13.0.92
+pillow==12.1.1
+scipy==1.17.1        # lo necesita ImageDataGenerator para rotation_range / shift / zoom
+matplotlib           # gráficas de entrenamiento y matriz de confusión (ya usado en clase)
