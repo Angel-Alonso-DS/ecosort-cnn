@@ -1,3 +1,4 @@
+# Fuente única de verdad para EcoSort-CNN.
 # Centraliza rutas multiplataforma (pathlib), hiperparámetros de imagen,
 # definición de clases ID/OOD, submuestreo estratificado de vidrio,
 # perfiles operativos de contenedores y umbrales de rechazo.
