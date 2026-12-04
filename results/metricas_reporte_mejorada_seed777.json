@@ -1,0 +1,101 @@
+{
+  "model": "mejorada",
+  "seed": 777,
+  "tau_calibrated": 0.3487,
+  "id_test_metrics": {
+    "accuracy": 0.764,
+    "macro_precision": 0.7653,
+    "macro_recall": 0.7608,
+    "macro_f1": 0.7613,
+    "per_class": {
+      "biological": {
+        "precision": 0.9173,
+        "recall": 0.8472,
+        "f1_score": 0.8809,
+        "support": 144
+      },
+      "cardboard": {
+        "precision": 0.9459,
+        "recall": 0.8468,
+        "f1_score": 0.8936,
+        "support": 124
+      },
+      "glass": {
+        "precision": 0.7176,
+        "recall": 0.6963,
+        "f1_score": 0.7068,
+        "support": 135
+      },
+      "metal": {
+        "precision": 0.6306,
+        "recall": 0.6422,
+        "f1_score": 0.6364,
+        "support": 109
+      },
+      "paper": {
+        "precision": 0.7368,
+        "recall": 0.7568,
+        "f1_score": 0.7467,
+        "support": 148
+      },
+      "plastic": {
+        "precision": 0.6434,
+        "recall": 0.7757,
+        "f1_score": 0.7034,
+        "support": 107
+      }
+    }
+  },
+  "id_test_coverage_at_tau": 0.9452,
+  "id_test_selective_accuracy_at_tau": 0.7903,
+  "container_profiles_accuracy": {
+    "binario": {
+      "container_accuracy": 0.957,
+      "correct": 734,
+      "total": 767
+    },
+    "cdmx_2026": {
+      "container_accuracy": 0.957,
+      "correct": 734,
+      "total": 767
+    }
+  },
+  "ood_blind_evaluation": {
+    "battery": {
+      "count": 732,
+      "rejection_rate_tpr_ood": 0.026,
+      "false_acceptance_rate_fpr": 0.974,
+      "mean_max_confidence": 0.7296,
+      "critical_false_accept_as_metal_count": 493,
+      "critical_false_accept_as_metal_rate": 0.6735
+    },
+    "clothes": {
+      "count": 5061,
+      "rejection_rate_tpr_ood": 0.1069,
+      "false_acceptance_rate_fpr": 0.8931,
+      "mean_max_confidence": 0.5772
+    },
+    "shoes": {
+      "count": 1803,
+      "rejection_rate_tpr_ood": 0.1109,
+      "false_acceptance_rate_fpr": 0.8891,
+      "mean_max_confidence": 0.5905
+    },
+    "trash": {
+      "count": 500,
+      "rejection_rate_tpr_ood": 0.02,
+      "false_acceptance_rate_fpr": 0.98,
+      "mean_max_confidence": 0.6536
+    }
+  },
+  "real_world_domain_shift": {
+    "status": "Carpeta data/real_world/ no encontrada (pendiente de capturas propias)"
+  },
+  "cpu_latency_benchmark": {
+    "device": "CPU:0 (batch=1, end-to-end tensor)",
+    "runs": 100,
+    "median_ms": 30.53,
+    "p95_ms": 32.44,
+    "mean_ms": 30.73
+  }
+}

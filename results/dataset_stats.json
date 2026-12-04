@@ -1,0 +1,65 @@
+{
+  "seed": 42,
+  "dhash_max_distance": 4,
+  "deduplication": {
+    "total_scanned": 15515,
+    "corrupt_skipped": 0,
+    "intra_class_duplicates_removed": 550,
+    "inter_class_collisions_removed": 1045,
+    "total_unique_kept": 13920
+  },
+  "glass_stratified_subsampling": {
+    "white-glass": {
+      "available_unique": 704,
+      "selected_after_cap": 450
+    },
+    "brown-glass": {
+      "available_unique": 463,
+      "selected_after_cap": 225
+    },
+    "green-glass": {
+      "available_unique": 445,
+      "selected_after_cap": 225
+    }
+  },
+  "id_splits": {
+    "train": {
+      "biological": 669,
+      "cardboard": 582,
+      "glass": 630,
+      "metal": 507,
+      "paper": 694,
+      "plastic": 496
+    },
+    "val": {
+      "biological": 143,
+      "cardboard": 125,
+      "glass": 135,
+      "metal": 109,
+      "paper": 149,
+      "plastic": 106
+    },
+    "test": {
+      "biological": 144,
+      "cardboard": 124,
+      "glass": 135,
+      "metal": 109,
+      "paper": 148,
+      "plastic": 107
+    }
+  },
+  "id_totals_per_class": {
+    "biological": 956,
+    "cardboard": 831,
+    "glass": 900,
+    "metal": 725,
+    "paper": 991,
+    "plastic": 709
+  },
+  "ood_counts": {
+    "battery": 732,
+    "clothes": 5061,
+    "shoes": 1803,
+    "trash": 500
+  }
+}

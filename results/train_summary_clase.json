@@ -1,0 +1,26 @@
+{
+  "model": "clase",
+  "runs": [
+    {
+      "seed": 42,
+      "epochs_ran": 27,
+      "best_val_loss": 0.7134,
+      "best_val_accuracy": 0.7784,
+      "model_path": "/home/alonso/Documents/GitRepos/ecosort-cnn/models/modelo_clase_seed42.keras"
+    },
+    {
+      "seed": 123,
+      "epochs_ran": 26,
+      "best_val_loss": 0.7583,
+      "best_val_accuracy": 0.7562,
+      "model_path": "/home/alonso/Documents/GitRepos/ecosort-cnn/models/modelo_clase_seed123.keras"
+    },
+    {
+      "seed": 777,
+      "epochs_ran": 30,
+      "best_val_loss": 0.6408,
+      "best_val_accuracy": 0.781,
+      "model_path": "/home/alonso/Documents/GitRepos/ecosort-cnn/models/modelo_clase_seed777.keras"
+    }
+  ]
+}
