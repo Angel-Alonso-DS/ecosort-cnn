@@ -1,0 +1,6 @@
+{
+  "model": "clase",
+  "seed": 42,
+  "tau": 0.4201,
+  "target_coverage": 0.95
+}

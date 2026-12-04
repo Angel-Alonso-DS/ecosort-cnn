@@ -1,0 +1,6 @@
+{
+  "model": "baseline_tl",
+  "seed": 42,
+  "tau": 0.5627,
+  "target_coverage": 0.95
+}
