@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.11.6-blue.svg) ![TensorFlow](https://img.shields.io/badge/TensorFlow-2.21.0-orange.svg) ![Keras](https://img.shields.io/badge/Keras-3.13.2-red.svg) ![OpenCV](https://img.shields.io/badge/OpenCV-4.13.0-green.svg)
 
-**EcoSort-CNN** es un sistema de visión artificial basado en Redes Neuronales Convolucionales (CNN) diseñadas y entrenadas desde cero en Python y Keras. Su propósito es apoyar la separación primaria de residuos sólidos urbanos en **6 categorías valorizables**, incorporando detección de muestras fuera de distribución (*Out-of-Distribution*) mediante umbralización de confianza y una interfaz de inferencia visual mediante OpenCV.
+**EcoSort-CNN** es un prototipo académico de visión artificial basado en Redes Neuronales Convolucionales (CNN) diseñadas y entrenadas desde cero en Python y Keras. Su objetivo es asistir la separación primaria de residuos sólidos urbanos en **6 categorías valorizables** mediante cámara convencional (OpenCV), incorporando detección de objetos fuera de distribución (*Out-of-Distribution*, OOD) bajo la etiqueta `"desconocido"` y perfiles de mapeo adaptables a la normativa mexicana.
 
 ---
 
@@ -10,127 +10,134 @@
 
 | Integrante | Matrícula | Rol Principal en el Proyecto |
 | :--- | :--- | :--- |
-| **Angel Manuel Alonso Gómez** | `AGAO241496` | Arquitectura de software, entrenamiento de modelos en GPU (NixOS / `uv`) y evaluación técnica. |
+| **Angel Manuel Alonso Gómez** | `AGAO241496` | Arquitectura de software, entrenamiento en GPU (NixOS / `uv`) y evaluación técnica. |
 | **Jesús Isaías Estrada Flores** | `EFJO240460` | Entrenamiento, validación de portabilidad en Windows 11 (`pip`) y pruebas de inferencia. |
 | **Alan Suriel Cabrera Fabian** | `CFAO240006` | Documentación técnica, análisis de problemática ambiental, pruebas de campo (*domain shift*) y presentación. |
 
 ---
 
-## Tabla de Contenidos
+## 1. Contexto, Problemática y Alcance
 
-1. [Problemática y Selección de Clases](#1-problem%C3%A1tica-y-selecci%C3%B3n-de-clases)
-2. [Arquitectura Conceptual del Sistema](#2-arquitectura-conceptual-del-sistema)
-3. [Modelos Propuestos](#3-modelos-propuestos)
-4. [Mejoras Técnicas respecto al Código Base](#4-mejoras-t%C3%A9cnicas-respecto-al-c%C3%B3digo-base)
-5. [Entornos de Desarrollo e Infraestructura](#5-entornos-de-desarrollo-e-infraestructura)
-6. [Manejo de Clase "Desconocido"](#6-manejo-de-clase-desconocido)
+De acuerdo con el *Diagnóstico Básico para la Gestión Integral de los Residuos* (DBGIR) de la SEMARNAT (abril de 2026), en México se generan **139,902 toneladas diarias** de residuos sólidos urbanos, pero **72 % no pasa por procesos de valorización** y apenas **5 %** recibe tratamiento. Asimismo, la recolección diferenciada cubre únicamente el **10.4 %** del total generado (14,679 t/día en 19 entidades, concentrando la Ciudad de México más del 80 %).
 
----
+**EcoSort-CNN** aborda el error humano de identificación de materiales en el punto de origen (*wishcycling*), cubriendo **6 fracciones** que representan aproximadamente el **58.4 % del peso total de los RSU** (y **\~80.5 % de los materiales aprovechables** según la Tabla 14 del DBGIR 2026):
 
-## 1. Problemática y Selección de Clases
-
-Una de las principales causas del bajo aprovechamiento en las plantas de reciclaje es la **contaminación cruzada** originada por una separación deficiente en origen. Cuando residuos orgánicos o líquidos entran en contacto con materiales reciclables como papel o cartón, lotes enteros pierden su valor comercial y terminan en rellenos sanitarios.
-
-Para construir un sistema práctico y acotado al flujo estándar de reciclaje urbano, se tomó como base el dataset **[Garbage Classification (12 classes)](https://www.kaggle.com/datasets/mostafaabla/garbage-classification/data)** aplicando los siguientes criterios de selección y depuración:
-
-### Categorías Entrenadas (6 Clases)
-
-Se priorizaron las 6 fracciones fundamentales de la separación primaria y recuperación de materiales:
-
-1. **`biological` (Orgánico):** Residuos biodegradables cuya segregación evita la contaminación de materiales secos.
-2. **`cardboard` (Cartón):** Material celulósico de alto volumen y alta tasa de recuperación.
-3. **`glass` (Vidrio):** Fusión de las variantes `brown-glass`, `green-glass` y `white-glass`. En la separación doméstica el vidrio se acopia en un flujo único; agruparlo evita falsos negativos provocados por reflejos o cambios de iluminación y mantiene equilibrado el alcance del modelo dentro de los tiempos de desarrollo.
-4. **`metal` (Metal):** Envases metálicos y latas de aluminio/acero de alto valor en reciclaje.
-5. **`paper` (Papel):** Papel limpio y derivados que requieren aislamiento estricto de humedad y materia orgánica.
-6. **`plastic` (Plástico):** Envases poliméricos de uso cotidiano.
-
-### Categorías Reservadas para Pruebas Fuera de Distribución (`out_of_class`)
-
-Las 4 clases restantes del dataset original (**`battery`**, **`clothes`**, **`shoes`** y **`trash`**) **no forman parte del entrenamiento**. Estas corresponden a residuos de manejo especial, textiles o rechazo general que no pertenecen al flujo convencional de reciclaje domiciliario. En este proyecto se reservan exclusivamente para la fase de evaluación con el fin de medir la capacidad del sistema de rechazar objetos ajenos bajo la etiqueta **`"desconocido"`**.
+* **Clases Entrenadas (6):** `biological`, `cardboard`, `glass` (fusión de `brown-glass`, `green-glass` y `white-glass` conforme a la separación secundaria de vidrio como categoría única en la norma NADF-024), `metal`, `paper` y `plastic`.
+* **Clases Reservadas para Prueba Ciega OOD (4):** `battery`, `clothes`, `shoes` y `trash` (excluidas del entrenamiento para evaluar el rechazo como `"desconocido"` junto con capturas propias de fondo vacío y manos).
+* **Fronteras de Alcance:** El sistema clasifica tipo de material visual (no estado sanitario, humedad o grasa) y deriva a `"desconocido"` materiales reciclables fuera de las 6 categorías (como Tetra Pak, textiles o poliestireno expandido).
 
 ---
 
-## 2. Arquitectura Conceptual del Sistema
+## 2. Arquitectura y Flujo del Repositorio
 
-El proyecto abandona el enfoque de *notebooks* monolíticos para adoptar una arquitectura modular donde un módulo central de configuración actúa como única fuente de verdad para rutas, dimensiones de entrada, factor de normalización, semilla aleatoria y umbral de decisión.
+El proyecto adopta una arquitectura modular con flujo unidireccional de dependencias donde `src/config.py` actúa como única fuente de verdad (`IMG_SIZE = (140, 140)`, `RESCALE = 1/255.0`, semillas y rutas):
 
 ```text
 ecosort-cnn/
-├── README.md                 # Documentación conceptual y técnica del repositorio
-├── requirements.txt          # Dependencias exactas fijadas para reproducibilidad
-├── .gitignore                # Exclusión de archivos temporales y datasets pesados
-├── data/
-│   ├── raw/                  # Dataset original extraído
-│   ├── split/                # Partición estratificada (train / val / test)
-│   └── out_of_class/         # Muestras excluidas (battery, clothes, shoes, trash) para pruebas OOD
+├── README.md                     # Documentación técnica y guía de ejecución
+├── requirements.txt              # Dependencias fijadas (Python 3.11.6)
+├── .gitignore                    # Exclusión de datasets locales y modelos binarios pesados
+├── docs/
+│   └── problematica.md           # Justificación ambiental, cifras DBGIR 2026 y protocolo (15%)
+├── data/                         # (Local / Google Drive; ignorado en Git)
+│   ├── raw/                      # Carpetas originales descargadas de Kaggle (12 clases)
+│   ├── split/                    # Partición estratificada 70/15/15 (train / val / test)
+│   ├── out_of_class/             # Las 4 clases excluidas para evaluación OOD ciega
+│   └── real_world/               # Fotografías propias con celular para domain shift (N >= 140)
 ├── src/
-│   ├── config.py             # Fuente única de verdad (hiperparámetros, rutas y constantes)
-│   ├── split_data.py         # Validación de integridad, deduplicación por hash y división estratificada
-│   ├── data.py               # Flujo de preprocesamiento y aumento de datos en entrenamiento
-│   ├── models.py             # Definición de arquitecturas CNN propias
-│   ├── train.py              # Ciclo de entrenamiento, callbacks y registro de historial
-│   ├── evaluate.py           # Cálculo de métricas por clase, matriz de confusión y análisis de umbral
-│   └── predict.py            # Lógica de inferencia y clasificación con rechazo por confianza
+│   ├── __init__.py               # Inicialización del paquete
+│   ├── config.py                 # Fuente única de verdad (constantes, perfiles y rutas)
+│   ├── split_data.py             # Deduplicación global (dHash 64-bit), submuestreo y split
+│   ├── data.py                   # Generadores ImageDataGenerator y cálculo de class_weight
+│   ├── models.py                 # Arquitecturas CNN propias (clase, mejorada) + baseline TL
+│   ├── train.py                  # Entrenamiento reproducible, callbacks y curvas
+│   ├── evaluate.py               # Métricas en NumPy, calibración de τ, OOD y latencia CPU
+│   └── predict.py                # Motor único de inferencia y mapeo de perfiles operativos
 ├── demo/
-│   └── app_opencv.py         # Interfaz visual interactiva mediante captura de cámara con OpenCV
-├── models/                   # Artefactos entrenados (.keras) y diccionario dinámico de clases (.json)
-└── results/                  # Curvas de aprendizaje, matrices de confusión y reportes comparativos
+│   └── app_opencv.py             # Interfaz interactiva de cámara en vivo con OpenCV
+├── models/                       # Artefactos entrenados (.keras en Drive; .json en repo)
+└── results/                      # Reportes JSON, gráficas de entrenamiento y matrices de confusión
 ```
 
-### Flujo de Procesamiento (Pipeline)
+---
 
-1. **Ingesta y Limpieza:** Verificación de archivos corruptos, eliminación de imágenes duplicadas mediante *hashing* y balanceo por límite máximo de muestras por clase (`MAX_PER_CLASS = 750`) para evitar sesgos hacia clases mayoritarias.
-2. **Partición Estratificada:** División proporcional en conjuntos de entrenamiento (`train`), validación (`val`) y prueba (`test`), manteniendo completamente aisladas las 4 categorías fuera de distribución.
-3. **Entrenamiento y Regularización:** Aumento de datos geométrico realista aplicado únicamente sobre `train`, mientras que `val` y `test` conservan sus imágenes originales sin alteraciones.
-4. **Evaluación y Despliegue:** Medición de desempeño mediante *Precision*, *Recall*, *F1-Score* y matriz de confusión, culminando en una demostración visual en tiempo real o por captura manual mediante OpenCV.
+## 3. Modelos y Mejoras respecto al Código Base
+
+En estricto apego a los objetivos de la asignatura, los modelos principales se construyen y entrenan **desde cero** utilizando exclusivamente las capas fundamentales vistas en clase (`Sequential`, `Conv2D`, `MaxPool2D`, `Flatten`, `Dropout`, `Dense` e `ImageDataGenerator`):
+
+1. **Modelo Base (`clase`):** Arquitectura secuencial base del curso adaptada a 6 salidas `softmax`.
+2. **Modelo Propuesto (`mejorada`):** CNN profunda de 4 bloques con doble convolución por bloque (`Conv2D` + `Conv2D` + `MaxPool2D`, filtros $32 \rightarrow 64 \rightarrow 128 \rightarrow 256$) y regularización mediante `Dropout`.
+3. **Referencia Experimental (`baseline_tl`):** Modelo `MobileNetV2` (*Transfer Learning*) aislado exclusivamente como punto de comparación cuantitativa en la sección de pruebas bajo las mismas particiones y semillas.
+
+### Correcciones de Ingeniería Aplicadas al Código Base
+
+* **Eliminación de *Train/Serve Skew*:** Unificación de `RESCALE = 1.0 / 255.0` e interpolación bilineal `(140, 140)` entre `data.py`, `evaluate.py` y `app_opencv.py`.
+* **Alineación exacta en evaluación:** Fijación de `shuffle=False` en los generadores de validación y prueba para evitar desorden entre predicciones y etiquetas reales.
+* **Mapeo dinámico:** Sustitución de índices rígidos por `models/class_names.json` generado automáticamente.
+* **Deduplicación global (12 clases juntas):** Filtrado mediante *hash* perceptual (`dHash` de 64 bits) antes del particionamiento, eliminando colisiones tanto intra-clase como inter-clase (evitando fuga de datos entre entrenamiento y prueba OOD).
+* **Balanceo estratificado:** Submuestreo estratificado únicamente en `glass` (450 `white-glass`, 225 `brown-glass`, 225 `green-glass`) para conservar las muestras útiles de las demás clases, compensando diferencias residuales con `class_weight`.
 
 ---
 
-## 3. Modelos Propuestos
+## 4. Perfiles Operativos y Detección de "Desconocido"
 
-En estricto apego a los objetivos pedagógicos del curso, todas las arquitecturas son diseñadas y entrenadas **desde cero** utilizando exclusivamente las capas fundamentales vistas en clase (`Sequential`, `Conv2D`, `MaxPool2D`, `Flatten`, `Dropout`, `Dense` e `ImageDataGenerator`), sin recurrir a modelos preentrenados (*Transfer Learning*).
+El sistema aplica un umbral de confianza $\tau$ (`UNKNOWN_THRESHOLD`) sobre la probabilidad máxima de `softmax`, calibrado exclusivamente sobre el conjunto de validación *in-distribution* para conservar una **cobertura primaria del 95 %** (evitando *data leakage* con las clases OOD).
 
-Se plantean dos arquitecturas para análisis comparativo:
+Las 6 salidas se traducen sin reentrenar mediante dos **perfiles configurables** en `src/config.py`:
 
-1. **Modelo Base (`clase`):**
-   * Adapta la arquitectura secuencial vista en clase a una salida multiclase de 6 categorías con activación `softmax`.
-   * Establece la línea base (*baseline*) de rendimiento para cuantificar el impacto de las mejoras estructurales.
-2. **Modelo Propuesto (`mejorada`):**
-   * Arquitectura convolucional más profunda organizada en **4 bloques de extracción de características** con doble convolución por bloque (`Conv2D` + `Conv2D` + `MaxPool2D`) y crecimiento progresivo de filtros ($32 \rightarrow 64 \rightarrow 128 \rightarrow 256$).
-   * Integra regularización mediante `Dropout` tanto en etapas intermedias como antes de la capa densa de clasificación para reducir el sobreajuste (*overfitting*) y mejorar la generalización ante cambios de fondo e iluminación en escenarios reales (*domain shift*).
+| Salida del Modelo | Perfil `binario` (2 Flujos Nacional) | Perfil `cdmx_2026` (3 Flujos CDMX) |
+| :--- | :--- | :--- |
+| `biological` | Contenedor 1: Orgánico | Contenedor 1: Orgánicos |
+| `cardboard`, `paper`, `plastic`, `metal`, `glass` | Contenedor 2: Inorgánico | Contenedor 2: Inorgánicos Reciclables |
+| `"desconocido"` ($P_{\max} < \tau$) | **No reconocido — Verificar antes de depositar** | **No reconocido — Verificar antes de depositar** *(evita desechar textiles o Tetra Pak)* |
 
----
-
-## 4. Mejoras Técnicas respecto al Código Base
-
-Durante la reingeniería del código base de clase hacia la estructura de `ecosort-cnn`, se corrigieron cinco problemas críticos de ingeniería de Machine Learning:
-
-1. **Eliminación de *Train/Serve Skew*:** En el código original existía una discrepancia de escala entre el entrenamiento (`rescale=1./200`) y la predicción (`imagen / 255.0`). Ambos procesos ahora comparten exactamente la misma constante de normalización definida en `config.py`.
-2. **Alineación de etiquetas en evaluación:** Se desactivó el barajado aleatorio (`shuffle=False`) en los flujos de validación y prueba, garantizando correspondencia exacta entre las predicciones del modelo y las etiquetas reales al construir la matriz de confusión.
-3. **Mapeo dinámico de clases:** Se reemplazaron las condiciones rígidas (`if arg == 0:`) por un archivo de metadatos (`class_names.json`) generado automáticamente a partir de los índices asignados durante el entrenamiento.
-4. **Optimización de inferencia en OpenCV:** Se unificó el método de redimensionamiento de imagen con el estándar utilizado en entrenamiento y se extrajo la carga del modelo fuera del ciclo de captura de cámara para evitar recargas innecesarias de pesos en cada fotograma.
-5. **Aumento de datos realista y control de convergencia:** Se descartó la inversión vertical (`vertical_flip`) por generar orientaciones irreales de residuos apoyados sobre superficies, y se incorporaron mecanismos de parada temprana (`EarlyStopping`) y guardado del mejor modelo (`ModelCheckpoint`).
+*(En ambos perfiles, la interfaz despliega una alerta preventiva indicando llevar pilas, baterías o electrónicos a puntos de acopio especial).*
 
 ---
 
-## 5. Entornos de Desarrollo e Infraestructura
+## 5. Instalación y Guía de Ejecución
 
-El proyecto está estructurado para mantener compatibilidad multiplataforma (Linux y Windows) mediante Python `3.11.6` y un archivo `requirements.txt` con versiones fijadas:
+### Requisitos Previos
 
-* **Estación de Entrenamiento Principal (Linux):** Lenovo LOQ (AMD Ryzen 5, NVIDIA RTX 3060 6GB VRAM, 16GB RAM + 8GB Swap) ejecutando **NixOS** con gestión de entornos Python mediante **`uv`** y aceleración GPU activada vía entorno CUDA.
-* **Estación de Entrenamiento y Validación Secundaria (Windows):** HP Victus (AMD Ryzen 5, NVIDIA RTX 4050 6GB VRAM, 16GB RAM) ejecutando **Windows 11** con gestión estándar de paquetes mediante **`pip`**.
-* **Entorno de Documentación y Pruebas de Campo:** Equipo auxiliar dedicado a la redacción técnica, captura de muestras reales con cámara externa y elaboración de material audiovisual.
+1. Descargar el dataset **[Garbage Classification (12 classes)](https://www.kaggle.com/datasets/mostafaabla/garbage-classification/data)** y extraer las 12 carpetas dentro de `data/raw/`.
+2. Utilizar **Python 3.11.6**.
 
-*(Nota: Las instrucciones detalladas de ejecución por línea de comandos se incorporarán una vez finalizada la validación de los scripts definitivos).*
+### Opción A: Entorno Linux / NixOS (usando `uv`)
 
----
+```bash
+# Crear entorno virtual e instalar dependencias fijadas
+uv venv --python 3.11.6
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
 
-## 6. Manejo de Clase "Desconocido"
+### Opción B: Entorno Windows 11 (usando `pip`)
 
-Dado que una capa de salida `softmax` siempre distribuye probabilidades que suman $1.0$ incluso frente a objetos completamente ajenos al problema, **EcoSort-CNN** incorpora un criterio de rechazo basado en un umbral de confianza $\tau$ (`UNKNOWN_THRESHOLD`):
+```powershell
+# Crear entorno virtual e instalar dependencias fijadas
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-$$
-\hat{y} = \begin{cases} \arg\max_i P(y=i \mid x), & \text{si } \max_i P(y=i \mid x) \ge \tau \\ \text{"desconocido"}, & \text{si } \max_i P(y=i \mid x) < \tau \end{cases}
-$$
+### Flujo de Ejecución Paso a Paso
 
-Este enfoque permite que el sistema opere de manera segura en entornos reales: cuando se le presenta un objeto fuera de las 6 categorías reciclables entrenadas (como baterías, textiles o calzado), la baja certeza de la red dispara la clasificación como `"desconocido"` en lugar de forzar una asignación errónea.
+```bash
+# 1. Deduplicación global (dHash 64-bit), submuestreo estratificado de vidrio y split 70/15/15
+python -m src.split_data
+
+# 2. Entrenamiento de arquitecturas propias (ejemplo con semilla 42 o múltiples semillas)
+python -m src.train --model clase --seeds 42
+python -m src.train --model mejorada --seeds 42 123 777
+
+# (Opcional) Entrenamiento de referencia Transfer Learning
+python -m src.train --model baseline_tl --seeds 42 123 777
+
+# 3. Evaluación integral (Macro-F1, calibración de τ, prueba ciega OOD, perfiles y latencia CPU)
+python -m src.evaluate --model mejorada --seed 42
+
+# 4. Demostración interactiva con cámara en vivo (OpenCV)
+python -m demo.app_opencv --model mejorada --seed 42 --profile cdmx_2026
+```
+
+*(Nota: Los pesos binarios `.keras` y las carpetas de imágenes se alojan en el repositorio de Google Drive de la entrega debido a los límites de tamaño de GitHub).*
