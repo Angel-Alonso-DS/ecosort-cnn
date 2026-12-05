@@ -1,20 +1,40 @@
 {
   "seed": 42,
+  "deterministic_order": [
+    "biological",
+    "cardboard",
+    "metal",
+    "paper",
+    "plastic",
+    "white-glass",
+    "brown-glass",
+    "green-glass",
+    "battery",
+    "clothes",
+    "shoes",
+    "trash"
+  ],
   "dhash_max_distance": 4,
   "deduplication": {
     "total_scanned": 15515,
     "corrupt_skipped": 0,
-    "intra_class_duplicates_removed": 550,
-    "inter_class_collisions_removed": 1045,
-    "total_unique_kept": 13920
+    "intra_class_duplicates_removed": 520,
+    "inter_class_collisions_removed": 1080,
+    "inter_class_breakdown": {
+      "glass_subtypes": 49,
+      "id_vs_id": 493,
+      "id_vs_ood": 494,
+      "ood_vs_ood": 44
+    },
+    "total_unique_kept": 13915
   },
   "glass_stratified_subsampling": {
     "white-glass": {
-      "available_unique": 704,
+      "available_unique": 666,
       "selected_after_cap": 450
     },
     "brown-glass": {
-      "available_unique": 463,
+      "available_unique": 471,
       "selected_after_cap": 225
     },
     "green-glass": {
@@ -24,42 +44,42 @@
   },
   "id_splits": {
     "train": {
-      "biological": 669,
-      "cardboard": 582,
+      "biological": 678,
+      "cardboard": 587,
       "glass": 630,
-      "metal": 507,
-      "paper": 694,
-      "plastic": 496
+      "metal": 506,
+      "paper": 690,
+      "plastic": 514
     },
     "val": {
-      "biological": 143,
+      "biological": 145,
+      "cardboard": 126,
+      "glass": 135,
+      "metal": 108,
+      "paper": 148,
+      "plastic": 110
+    },
+    "test": {
+      "biological": 146,
       "cardboard": 125,
       "glass": 135,
       "metal": 109,
-      "paper": 149,
-      "plastic": 106
-    },
-    "test": {
-      "biological": 144,
-      "cardboard": 124,
-      "glass": 135,
-      "metal": 109,
       "paper": 148,
-      "plastic": 107
+      "plastic": 111
     }
   },
   "id_totals_per_class": {
-    "biological": 956,
-    "cardboard": 831,
+    "biological": 969,
+    "cardboard": 838,
     "glass": 900,
-    "metal": 725,
-    "paper": 991,
-    "plastic": 709
+    "metal": 723,
+    "paper": 986,
+    "plastic": 735
   },
   "ood_counts": {
-    "battery": 732,
-    "clothes": 5061,
-    "shoes": 1803,
-    "trash": 500
+    "battery": 736,
+    "clothes": 5051,
+    "shoes": 1800,
+    "trash": 495
   }
 }

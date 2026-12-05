@@ -7,17 +7,17 @@
 # - build_model_baseline_tl(): Referencia experimental aislada con MobileNetV2
 #   para contraste empírico en la sección de Pruebas.
 
-
 import tensorflow as tf
 from tensorflow.keras import layers, models
 
-from config import INPUT_SHAPE, NUM_CLASSES
+from config import INPUT_SHAPE, LR_BASELINE_TL, LR_CLASE, LR_MEJORADA, NUM_CLASSES
 
 
 def build_model_clase(
     input_shape=INPUT_SHAPE, num_classes: int = NUM_CLASSES
 ) -> tf.keras.Model:
     # Arquitectura base estilo clase (3 bloques Conv2D + MaxPool2D + cabeza densa).
+
     model = models.Sequential(
         [
             layers.Input(shape=input_shape),
@@ -36,7 +36,7 @@ def build_model_clase(
     )
 
     model.compile(
-        optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
+        optimizer=tf.keras.optimizers.Adam(learning_rate=LR_CLASE),
         loss="categorical_crossentropy",
         metrics=["accuracy"],
     )
@@ -47,7 +47,7 @@ def build_model_mejorada(
     input_shape=INPUT_SHAPE, num_classes: int = NUM_CLASSES
 ) -> tf.keras.Model:
     # Arquitectura mejorada desde cero (4 bloques convolucionales progresivos
-    # 32 -> 64 -> 128 -> 256 con Dropout espacial y denso para controlar sobreajuste).
+    # 32 -> 64 -> 128 -> 256 con Dropout estándar progresivo entre bloques).
 
     model = models.Sequential(
         [
@@ -75,7 +75,7 @@ def build_model_mejorada(
     )
 
     model.compile(
-        optimizer=tf.keras.optimizers.Adam(learning_rate=5e-4),
+        optimizer=tf.keras.optimizers.Adam(learning_rate=LR_MEJORADA),
         loss="categorical_crossentropy",
         metrics=["accuracy"],
     )
@@ -95,7 +95,6 @@ def build_model_baseline_tl(
     )
     base_model.trainable = False
 
-    # Re-escalar de [0, 1] (ImageDataGenerator) a [-1, 1] esperado por MobileNetV2
     inputs = layers.Input(shape=input_shape)
     x = layers.Rescaling(scale=2.0, offset=-1.0)(inputs)
     x = base_model(x, training=False)
@@ -105,7 +104,7 @@ def build_model_baseline_tl(
 
     model = models.Model(inputs, outputs, name="baseline_mobilenetv2")
     model.compile(
-        optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
+        optimizer=tf.keras.optimizers.Adam(learning_rate=LR_BASELINE_TL),
         loss="categorical_crossentropy",
         metrics=["accuracy"],
     )
@@ -118,8 +117,10 @@ def get_model_builder(model_name: str):
         "mejorada": build_model_mejorada,
         "baseline_tl": build_model_baseline_tl,
     }
+
     if model_name not in builders:
         raise ValueError(
             f"Modelo desconocido '{model_name}'. Opciones: {list(builders.keys())}"
         )
+
     return builders[model_name]

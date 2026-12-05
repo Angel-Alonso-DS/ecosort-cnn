@@ -1,6 +1,6 @@
 {
   "model": "mejorada",
   "seed": 123,
-  "tau": 0.3768,
+  "tau": 0.3021,
   "target_coverage": 0.95
 }

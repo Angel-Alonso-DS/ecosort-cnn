@@ -1,32 +1,34 @@
-# Entrenamiento reproducible para EcoSort-CNN.
-# Soporta ejecución multi-semilla (--seeds 42 123 777), callbacks estándar
-# vistos en clase (EarlyStopping y ModelCheckpoint), uso de class_weight,
-# exportación dinámica de class_names.json y gráficas de curvas en Agg.
+# Entrenamiento multi-semilla para EcoSort-CNN.
+# Utiliza callbacks estándar vistos en clase (EarlyStopping y ModelCheckpoint),
+# uso de class_weight, exportación dinámica de class_names.json y resúmenes
+# por conjunto de semillas sin sobrescritura accidental.
 
 import argparse
 import json
-import os
-import random
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 import tensorflow as tf
 from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 
-from config import CLASS_NAMES_PATH, MODELS_DIR, RESULTS_DIR, SEEDS
+from config import (
+    CLASS_NAMES_PATH,
+    DEFAULT_BATCH_SIZE,
+    DEFAULT_EPOCHS,
+    DEFAULT_SEED,
+    EARLY_STOPPING_PATIENCE,
+    MODELS_DIR,
+    RESULTS_DIR,
+)
 from data import create_generators
 from models import get_model_builder
 
 
 def set_global_seed(seed: int) -> None:
-    os.environ["PYTHONHASHSEED"] = str(seed)
-    random.seed(seed)
-    np.random.seed(seed)
-    tf.random.set_seed(seed)
+    tf.keras.utils.set_random_seed(seed)
 
 
 def plot_training_curves(history_dict: dict, output_path: Path, title: str) -> None:
@@ -55,7 +57,7 @@ def plot_training_curves(history_dict: dict, output_path: Path, title: str) -> N
 
 
 def train_single_seed(model_name: str, epochs: int, batch_size: int, seed: int) -> dict:
-    print("==========================================")
+    print("\n==========================================")
     print(f"Entrenando modelo='{model_name}' | seed={seed} | epochs={epochs}")
     print("==========================================")
 
@@ -64,7 +66,6 @@ def train_single_seed(model_name: str, epochs: int, batch_size: int, seed: int) 
         batch_size=batch_size, seed=seed
     )
 
-    # Guardar mapeo dinámico índice -> nombre de clase
     idx_to_class = {v: k for k, v in train_gen.class_indices.items()}
     class_names = [idx_to_class[i] for i in range(len(idx_to_class))]
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -78,7 +79,7 @@ def train_single_seed(model_name: str, epochs: int, batch_size: int, seed: int) 
     callbacks = [
         EarlyStopping(
             monitor="val_loss",
-            patience=6,
+            patience=EARLY_STOPPING_PATIENCE,
             restore_best_weights=True,
             verbose=1,
         ),
@@ -130,9 +131,9 @@ def main():
         default="mejorada",
         choices=["clase", "mejorada", "baseline_tl"],
     )
-    parser.add_argument("--epochs", type=int, default=30)
-    parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--seeds", type=int, nargs="+", default=[42])
+    parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
+    parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
+    parser.add_argument("--seeds", type=int, nargs="+", default=[DEFAULT_SEED])
     args = parser.parse_args()
 
     results = []
@@ -140,14 +141,18 @@ def main():
         res = train_single_seed(args.model, args.epochs, args.batch_size, seed)
         results.append(res)
 
-    summary_path = RESULTS_DIR / f"train_summary_{args.model}.json"
+    seeds_tag = "-".join(map(str, args.seeds))
+    summary_path = RESULTS_DIR / f"train_summary_{args.model}_seeds{seeds_tag}.json"
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     with open(summary_path, "w", encoding="utf-8") as f:
         json.dump(
-            {"model": args.model, "runs": results}, f, indent=2, ensure_ascii=False
+            {"model": args.model, "seeds": args.seeds, "runs": results},
+            f,
+            indent=2,
+            ensure_ascii=False,
         )
 
-    print(f"Resumen de entrenamiento guardado en: {summary_path}")
+    print(f"\nResumen de entrenamiento guardado en: {summary_path}")
 
 
 if __name__ == "__main__":

@@ -1,101 +1,101 @@
 {
   "model": "baseline_tl",
   "seed": 42,
-  "tau_calibrated": 0.5627,
+  "tau_calibrated": 0.5498,
   "id_test_metrics": {
-    "accuracy": 0.897,
-    "macro_precision": 0.8953,
-    "macro_recall": 0.8978,
-    "macro_f1": 0.894,
+    "accuracy": 0.8979,
+    "macro_precision": 0.8951,
+    "macro_recall": 0.8938,
+    "macro_f1": 0.8944,
     "per_class": {
       "biological": {
-        "precision": 0.9929,
-        "recall": 0.9653,
-        "f1_score": 0.9789,
-        "support": 144
+        "precision": 0.9662,
+        "recall": 0.9795,
+        "f1_score": 0.9728,
+        "support": 146
       },
       "cardboard": {
-        "precision": 0.9355,
-        "recall": 0.9355,
-        "f1_score": 0.9355,
-        "support": 124
+        "precision": 0.9421,
+        "recall": 0.912,
+        "f1_score": 0.9268,
+        "support": 125
       },
       "glass": {
-        "precision": 0.9369,
-        "recall": 0.7704,
-        "f1_score": 0.8455,
+        "precision": 0.8722,
+        "recall": 0.8593,
+        "f1_score": 0.8657,
         "support": 135
       },
       "metal": {
-        "precision": 0.7937,
-        "recall": 0.9174,
-        "f1_score": 0.8511,
+        "precision": 0.8468,
+        "recall": 0.8624,
+        "f1_score": 0.8545,
         "support": 109
       },
       "paper": {
-        "precision": 0.898,
-        "recall": 0.8919,
-        "f1_score": 0.8949,
+        "precision": 0.8824,
+        "recall": 0.9122,
+        "f1_score": 0.897,
         "support": 148
       },
       "plastic": {
-        "precision": 0.8151,
-        "recall": 0.9065,
-        "f1_score": 0.8584,
-        "support": 107
+        "precision": 0.8611,
+        "recall": 0.8378,
+        "f1_score": 0.8493,
+        "support": 111
       }
     }
   },
-  "id_test_coverage_at_tau": 0.9518,
-  "id_test_selective_accuracy_at_tau": 0.9096,
+  "id_test_coverage_at_tau": 0.938,
+  "id_test_selective_accuracy_at_tau": 0.9146,
   "container_profiles_accuracy": {
     "binario": {
-      "container_accuracy": 0.9922,
-      "correct": 761,
-      "total": 767
+      "container_accuracy": 0.9897,
+      "correct": 766,
+      "total": 774
     },
     "cdmx_2026": {
-      "container_accuracy": 0.9922,
-      "correct": 761,
-      "total": 767
+      "container_accuracy": 0.9897,
+      "correct": 766,
+      "total": 774
     }
   },
   "ood_blind_evaluation": {
     "battery": {
-      "count": 732,
-      "rejection_rate_tpr_ood": 0.2951,
-      "false_acceptance_rate_fpr": 0.7049,
-      "mean_max_confidence": 0.7109,
-      "critical_false_accept_as_metal_count": 155,
-      "critical_false_accept_as_metal_rate": 0.2117
+      "count": 736,
+      "rejection_rate_tpr_ood": 0.3016,
+      "false_acceptance_rate_fpr": 0.6984,
+      "mean_max_confidence": 0.6961,
+      "critical_false_accept_as_metal_count": 191,
+      "critical_false_accept_as_metal_rate": 0.2595
     },
     "clothes": {
-      "count": 5061,
-      "rejection_rate_tpr_ood": 0.3432,
-      "false_acceptance_rate_fpr": 0.6568,
-      "mean_max_confidence": 0.6716
+      "count": 5051,
+      "rejection_rate_tpr_ood": 0.357,
+      "false_acceptance_rate_fpr": 0.643,
+      "mean_max_confidence": 0.6436
     },
     "shoes": {
-      "count": 1803,
-      "rejection_rate_tpr_ood": 0.2757,
-      "false_acceptance_rate_fpr": 0.7243,
-      "mean_max_confidence": 0.707
+      "count": 1800,
+      "rejection_rate_tpr_ood": 0.3272,
+      "false_acceptance_rate_fpr": 0.6728,
+      "mean_max_confidence": 0.6688
     },
     "trash": {
-      "count": 500,
-      "rejection_rate_tpr_ood": 0.254,
-      "false_acceptance_rate_fpr": 0.746,
-      "mean_max_confidence": 0.7229
+      "count": 495,
+      "rejection_rate_tpr_ood": 0.2545,
+      "false_acceptance_rate_fpr": 0.7455,
+      "mean_max_confidence": 0.7062
     }
   },
   "real_world_domain_shift": {
     "status": "Carpeta data/real_world/ no encontrada (pendiente de capturas propias)"
   },
   "cpu_latency_benchmark": {
-    "device": "CPU:0 (batch=1, end-to-end tensor)",
+    "device": "CPU:0 (batch=1, tensor forward pass)",
     "runs": 100,
-    "median_ms": 117.42,
-    "p95_ms": 135.3,
-    "mean_ms": 118.89
+    "median_ms": 120.02,
+    "p95_ms": 138.23,
+    "mean_ms": 121.26
   }
 }

@@ -1,0 +1,31 @@
+{
+  "model": "mejorada",
+  "seeds": [
+    42,
+    123,
+    777
+  ],
+  "runs": [
+    {
+      "seed": 42,
+      "epochs_ran": 22,
+      "best_val_loss": 0.8281,
+      "best_val_accuracy": 0.7098,
+      "model_path": "/home/alonso/Documents/GitRepos/ecosort-cnn/models/modelo_mejorada_seed42.keras"
+    },
+    {
+      "seed": 123,
+      "epochs_ran": 24,
+      "best_val_loss": 0.8335,
+      "best_val_accuracy": 0.7085,
+      "model_path": "/home/alonso/Documents/GitRepos/ecosort-cnn/models/modelo_mejorada_seed123.keras"
+    },
+    {
+      "seed": 777,
+      "epochs_ran": 30,
+      "best_val_loss": 0.6974,
+      "best_val_accuracy": 0.7746,
+      "model_path": "/home/alonso/Documents/GitRepos/ecosort-cnn/models/modelo_mejorada_seed777.keras"
+    }
+  ]
+}
