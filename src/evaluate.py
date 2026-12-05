@@ -1,11 +1,7 @@
-"""
-Evaluación rigurosa de modelos CNN para EcoSort-CNN.
-Calcula métricas en NumPy (sin scikit-learn), calibra el umbral τ sobre
-validación in-distribution (sin data leakage), evalúa rechazo en OOD
-(desglosado por clase y monitoreo crítico de battery -> metal), evalúa
-perfiles de contenedor (Binario y CDMX 2026), calcula IC de Wilson en
-capturas reales y mide latencia en CPU.
-"""
+# Evaluación rigurosa de modelos CNN para EcoSort-CNN.
+# Calcula métricas en NumPy, calibra el umbral τ sobre validación ID (sin data leakage),
+# evalúa rechazo OOD, evalúa perfiles de contenedor, calcula IC de Wilson en capturas
+# reales y mide latencia en CPU usando la función única `preprocess_rgb()`.
 
 import argparse
 import json
@@ -29,11 +25,11 @@ from config import (
     OOD_CLASSES,
     OUT_OF_CLASS_DIR,
     REAL_WORLD_DIR,
-    RESCALE,
     RESULTS_DIR,
     TARGET_ID_COVERAGE,
 )
 from data import create_generators
+from predict import preprocess_rgb
 
 
 def compute_confusion_matrix_numpy(
@@ -87,12 +83,14 @@ def compute_classification_metrics_numpy(
 def wilson_confidence_interval(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     if n == 0:
         return (0.0, 0.0)
+
     p_hat = k / n
     denom = 1 + (z**2) / n
     center = p_hat + (z**2) / (2 * n)
     margin = z * math.sqrt((p_hat * (1 - p_hat) + (z**2) / (4 * n)) / n)
     low = max(0.0, (center - margin) / denom)
     high = min(1.0, (center + margin) / denom)
+
     return (round(low, 4), round(high, 4))
 
 
@@ -151,9 +149,8 @@ def load_images_from_folder(folder: Path) -> np.ndarray:
             continue
         try:
             with Image.open(img_path) as img:
-                img_rgb = img.convert("RGB").resize(IMG_SIZE, Image.Resampling.BILINEAR)
-                arr = np.asarray(img_rgb, dtype=np.float32) * RESCALE
-                images.append(arr)
+                rgb_arr = np.asarray(img.convert("RGB"), dtype=np.uint8)
+                images.append(preprocess_rgb(rgb_arr))
         except Exception:
             continue
 
@@ -304,7 +301,7 @@ def benchmark_latency_cpu(
 
     arr = np.array(latencies_ms)
     return {
-        "device": "CPU:0 (batch=1, end-to-end tensor)",
+        "device": "CPU:0 (batch=1, tensor forward pass)",
         "runs": n_runs,
         "median_ms": round(float(np.median(arr)), 2),
         "p95_ms": round(float(np.percentile(arr, 95)), 2),
@@ -406,7 +403,7 @@ def main():
     with open(report_path, "w", encoding="utf-8") as f:
         json.dump(full_report, f, indent=2, ensure_ascii=False)
 
-    print(f"=== RESUMEN DE EVALUACIÓN ({args.model} | seed={args.seed}) ===")
+    print(f"\n=== RESUMEN DE EVALUACIÓN ({args.model} | seed={args.seed}) ===")
     print(
         f"Accuracy ID-Test:   {id_metrics['accuracy']:.4f} | Macro-F1: {id_metrics['macro_f1']:.4f}"
     )

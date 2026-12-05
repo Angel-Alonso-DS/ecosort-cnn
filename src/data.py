@@ -1,17 +1,22 @@
 # Generadores de datos con ImageDataGenerator para EcoSort-CNN.
-# Cumple estrictamente con las herramientas vistas en clase:
-# - Data augmentation realista solo en entrenamiento (sin vertical_flip).
-# - Preprocesamiento limpio (solo rescale=1./255) y shuffle=False en val y test.
-# - Cálculo automático de class_weight en NumPy para mitigar desbalance residual.
+# Utiliza exactamente la misma función de interpolación (INTERPOLATION) que
+# evaluate.py y predict.py para eliminar train/serve skew.
 
 import numpy as np
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
-from config import DEFAULT_SEED, IMG_SIZE, RESCALE, SPLIT_DIR
+from config import (
+    DEFAULT_BATCH_SIZE,
+    DEFAULT_SEED,
+    IMG_SIZE,
+    INTERPOLATION,
+    RESCALE,
+    SPLIT_DIR,
+)
 
 
 def compute_balanced_class_weights(classes: np.ndarray) -> dict[int, float]:
-    """Calcula pesos balanceados n_samples / (n_classes * n_samples_j) en NumPy."""
+    # Calcula pesos balanceados n_samples / (n_classes * n_samples_j) en NumPy."
     unique_classes, counts = np.unique(classes, return_counts=True)
     total_samples = len(classes)
     num_classes = len(unique_classes)
@@ -21,7 +26,7 @@ def compute_balanced_class_weights(classes: np.ndarray) -> dict[int, float]:
     return weights
 
 
-def create_generators(batch_size: int = 32, seed: int = DEFAULT_SEED):
+def create_generators(batch_size: int = DEFAULT_BATCH_SIZE, seed: int = DEFAULT_SEED):
     train_dir = SPLIT_DIR / "train"
     val_dir = SPLIT_DIR / "val"
     test_dir = SPLIT_DIR / "test"
@@ -31,7 +36,6 @@ def create_generators(batch_size: int = 32, seed: int = DEFAULT_SEED):
             f"No se encontraron las particiones en {SPLIT_DIR}. Ejecuta primero: python src/split_data.py"
         )
 
-    # Data augmentation realista (sin inversión vertical para conservar gravedad/orientación)
     train_datagen = ImageDataGenerator(
         rescale=RESCALE,
         rotation_range=20,
@@ -50,6 +54,7 @@ def create_generators(batch_size: int = 32, seed: int = DEFAULT_SEED):
         target_size=IMG_SIZE,
         batch_size=batch_size,
         class_mode="categorical",
+        interpolation=INTERPOLATION,
         shuffle=True,
         seed=seed,
     )
@@ -59,6 +64,7 @@ def create_generators(batch_size: int = 32, seed: int = DEFAULT_SEED):
         target_size=IMG_SIZE,
         batch_size=batch_size,
         class_mode="categorical",
+        interpolation=INTERPOLATION,
         shuffle=False,
     )
 
@@ -67,6 +73,7 @@ def create_generators(batch_size: int = 32, seed: int = DEFAULT_SEED):
         target_size=IMG_SIZE,
         batch_size=batch_size,
         class_mode="categorical",
+        interpolation=INTERPOLATION,
         shuffle=False,
     )
 
