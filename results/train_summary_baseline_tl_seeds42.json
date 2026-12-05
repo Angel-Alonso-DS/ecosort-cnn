@@ -1,0 +1,15 @@
+{
+  "model": "baseline_tl",
+  "seeds": [
+    42
+  ],
+  "runs": [
+    {
+      "seed": 42,
+      "epochs_ran": 14,
+      "best_val_loss": 0.3413,
+      "best_val_accuracy": 0.8938,
+      "model_path": "/home/alonso/Documents/GitRepos/ecosort-cnn/models/modelo_baseline_tl_seed42.keras"
+    }
+  ]
+}
