@@ -1,25 +1,21 @@
 # Resultados Experimentales y Análisis Crítico — EcoSort-CNN
 
-Todos los resultados presentados corresponden a la ejecución oficial sobre el **split determinista deduplicado** (`3,605 train / 772 val / 774 test`) con **preprocesamiento bilineal unificado** (`140 × 140` RGB) en una GPU `NVIDIA GeForce RTX 3050 6GB`. Todos los modelos fueron entrenados con `EarlyStopping(monitor="val_loss", patience=6, restore_best_weights=True)` y evaluados con semillas `42`, `123` y `777`.
+Todas las métricas reportadas en este documento corresponden exactamente a los archivos `results/metricas_reporte_*.json` generados sobre el split determinista (`train = 3,605`, `val = 772`, `test = 774`) con preprocesamiento bilineal unificado (`140 × 140` RGB), entrenados en GPU (`NVIDIA GeForce RTX 3050 6GB`) con `EarlyStopping(monitor="val_loss", patience=6)`.
 
 ---
 
-## 1. Limpieza y Trazabilidad del Dataset
+## 1. Trazabilidad de Deduplicación Perceptual
 
-La deduplicación perceptual global (dHash 64-bit, distancia de Hamming $\le 4$) sobre las 12 carpetas originales eliminó **1,600 imágenes redundantes**, documentadas fila por fila en `results/dedup_removed.csv`:
+La deduplicación global (dHash 64-bit, distancia de Hamming $\le 4$) eliminó **1,600 imágenes** (`results/dedup_removed.csv`):
 
-- **Duplicados intra-clase eliminados:** `520`
-- **Colisiones inter-clase eliminadas:** `1,080`
-  - Entre subtipos de vidrio (`glass_subtypes`): `49`
-  - Entre clases activas (`id_vs_id`): `493`
-  - Entre clases activas y externas (`id_vs_ood`): `494` _(fugas directas evitadas hacia el conjunto OOD)_
-  - Entre clases externas (`ood_vs_ood`): `44`
+- **Duplicados intra-clase:** `520` (incluyendo `57` coincidencias exactas con distancia $0$ y `1,543` similitudes cercanas con distancia $1$ a $4$ a resolución $9 \times 8$).
+- **Colisiones inter-clase:** `1,080` (`49` en `glass_subtypes`, `493` en `id_vs_id`, `494` en `id_vs_ood` y `44` en `ood_vs_ood`).
 
 ---
 
-### Tabla 1. Métricas por modelo y semilla
+## 2. Desempeño en Prueba _In-Distribution_ (`ID-Test`, $N = 774$)
 
-_(El umbral $\tau$ se calibró en validación ID `val` para conservar una cobertura objetivo del 95 %)._
+### Tabla 1. Desempeño detallado por arquitectura y semilla (calibración de $\tau$ sobre validación ID al 95 % de cobertura)
 
 | Modelo        | Semilla | Accuracy ID-Test |  Macro-F1  | Umbral $\tau$ (Val 95%) | Cobertura ID-Test | Acc. Selectiva ($p \ge \tau$) | Latencia CPU ($p_{50}$ / $p_{95}$) |
 | :------------ | :-----: | :--------------: | :--------: | :---------------------: | :---------------: | :---------------------------: | :--------------------------------: |
@@ -31,47 +27,66 @@ _(El umbral $\tau$ se calibró en validación ID `val` para conservar una cobert
 | `mejorada`    |  `777`  |   **76.61 %**    | **0.7579** |       **0.3663**        |      94.57 %      |          **79.37 %**          |          32.84 / 34.48 ms          |
 | `baseline_tl` |  `42`   |   **89.79 %**    | **0.8944** |       **0.5498**        |      93.80 %      |          **91.46 %**          |         120.02 / 138.23 ms         |
 
-| Arquitectura                      | Enfoque                  |    Accuracy ID-Test     |        Macro-F1        | Latencia CPU ($p_{50}$) | Checkpoint Seleccionado           |
-| :-------------------------------- | :----------------------- | :---------------------: | :--------------------: | :---------------------: | :-------------------------------- |
-| **`clase`** (3 bloques)           | CNN propia desde cero    |   **74.33 ± 3.23 %**    |  **0.7347 ± 0.0314**   |        23.40 ms         | `modelo_clase_seed42.keras`       |
-| **`mejorada`** (4 bloques)        | CNN propia desde cero    |     72.35 ± 4.14 %      |    0.7160 ± 0.0413     |        31.49 ms         | `modelo_mejorada_seed777.keras`   |
-| **`baseline_tl`** (`MobileNetV2`) | Transfer Learning (ref.) | **89.79 %** _(seed 42)_ | **0.8944** _(seed 42)_ |        120.02 ms        | `modelo_baseline_tl_seed42.keras` |
+### Tabla 2. Resumen estadístico consolidado en ID-Test (media $\pm$ desviación estándar, $n = 3$ semillas)
 
-### Criterios de Selección del Modelo Principal
+| Arquitectura      | Enfoque                                 |    Accuracy ID-Test    |       Macro-F1        | Latencia CPU ($p_{50}$) | Modelo Seleccionado               |
+| :---------------- | :-------------------------------------- | :--------------------: | :-------------------: | :---------------------: | :-------------------------------- |
+| **`clase`**       | CNN propia (3 bloques, curso)           |   **74.33 ± 3.23 %**   |  **0.7347 ± 0.0314**  |        ~23.4 ms         | `modelo_clase_seed42.keras`       |
+| **`mejorada`**    | CNN propia (4 bloques, curso)           |     72.35 ± 4.14 %     |    0.7160 ± 0.0413    |        ~31.5 ms         | `modelo_mejorada_seed777.keras`   |
+| **`baseline_tl`** | Transfer Learning (`MobileNetV2`, ref.) | **89.79 %** _(1 seed)_ | **0.8944** _(1 seed)_ |        ~120.0 ms        | `modelo_baseline_tl_seed42.keras` |
 
-1. **Desempeño estadístico y parsimonia:** Ambas CNN propias operan en un rango estadístico equivalente, con ventaja media para `clase` (+1.98 % en Accuracy y +0.0187 en Macro-F1). Bajo un presupuesto de `3,605` imágenes entrenadas desde cero, incrementar la profundidad a 4 bloques no aporta mejora en generalización.
-2. **Latencia en borde (CPU):** `clase` infiere en **23.40 ms** por cuadro (>42 FPS teóricos), siendo **5.1 veces más rápida** que `MobileNetV2` (`120.02 ms`). Por ello se selecciona `modelo_clase_seed42.keras` (mejor `val_loss` y `test` en `clase`, con **77.65 %** de Accuracy y **80.85 %** de Accuracy Selectiva) como modelo principal del sistema.
-3. **Referencia _Transfer Learning_:** `MobileNetV2` alcanza **89.79 %** de Accuracy gracias a representaciones preentrenadas en ImageNet, demostrando que el techo de desempeño está acotado por el tamaño del dataset y no por fallas del pipeline.
+### Criterio de Selección de Modelo
+
+- **Equivalencia estadística y parsimonia:** La diferencia media entre `clase` (`74.33 ± 3.23 %`) y `mejorada` (`72.35 ± 4.14 %`) es de `1.98` puntos porcentuales, menor que la desviación estándar entre semillas. Con ~3,605 imágenes entrenadas desde cero, incrementar la profundidad a 4 bloques no aporta mejora y eleva la latencia CPU de **23.4 ms** a **31.5 ms**.
+- **Ausencia de sesgo de selección:** `modelo_clase_seed42.keras` obtiene simultáneamente la mejor pérdida de validación (`val_loss = 0.7641`) y la mejor exactitud en prueba (`77.65 %`, 601/774 aciertos), siendo 5.1 veces más rápido en CPU que `MobileNetV2` (`120.02 ms`).
 
 ---
 
 ## 3. Desglose por Clase y Perfiles Operativos de Contenedor
 
-| Clase        | Precision | Recall |  F1-Score  | Soporte ($N$) |
-| :----------- | :-------: | :----: | :--------: | :-----------: |
-| `biological` |  0.8705   | 0.8288 | **0.8491** |      146      |
-| `cardboard`  |  0.8852   | 0.8640 | **0.8745** |      125      |
-| `glass`      |  0.7398   | 0.6741 |   0.7054   |      135      |
-| `metal`      |  0.6667   | 0.6606 |   0.6636   |      109      |
-| `paper`      |  0.7529   | 0.8649 | **0.8050** |      148      |
-| `plastic`    |  0.7019   | 0.6577 |   0.6791   |      111      |
+### Tabla 3. Desglose de F1-Score por clase en ID-Test (mejor corrida y media de 3 semillas)
 
-- **Patrón físico de confusión:** Las fracciones con textura y coloración distintiva (`cardboard`, `biological`, `paper`) superan `0.80` en F1-Score. Las confusiones se concentran entre `metal`, `glass` y `plastic` (`0.66–0.71`), materiales que comparten reflejos especulares, transparencias y geometrías cilíndricas similares en imágenes RGB.
-- **Exactitud operativa por contenedor (`94.83 %`):** Al mapear las predicciones del modelo seleccionado hacia los destinos operativos (`Orgánico` vs `Inorgánico Reciclable` en `binario` y `cdmx_2026`), **734 de 774 muestras** (`94.83 %`) se asignan al contenedor correcto, confirmando que los errores ocurren mayoritariamente _dentro_ de los materiales reciclables sin contaminar la fracción orgánica.
+| Clase ID     | Soporte | `clase` (seed 42) | `clase` (media 3 seeds) | `mejorada` (seed 777) | `mejorada` (media 3 seeds) | `baseline_tl` (seed 42) |
+| :----------- | :-----: | :---------------: | :---------------------: | :-------------------: | :------------------------: | :---------------------: |
+| `biological` |   146   |      0.8610       |         0.8220          |        0.8621         |           0.8214           |         0.9726          |
+| `cardboard`  |   125   |      0.9004       |         0.8588          |        0.8803         |           0.8513           |         0.9274          |
+| `paper`      |   148   |      0.8552       |         0.7945          |        0.7946         |           0.7316           |         0.8973          |
+| `plastic`    |   111   |      0.6783       |         0.6929          |        0.7085         |           0.6584           |         0.8493          |
+| `glass`      |   135   |      0.6844       |         0.6203          |        0.6615         |           0.6448           |         0.8657          |
+| `metal`      |   109   |      0.6226       |         0.6184          |        0.6406         |           0.5886           |         0.8545          |
 
----
-
-| Clase OOD | Muestras ($N$) | Tasa de Rechazo (`desconocido`) | Falsa Aceptación | Confianza Máxima Media | Observación Crítica                             |
-| :-------- | :------------: | :-----------------------------: | :--------------: | :--------------------: | :---------------------------------------------- |
-| `battery` |      732       |             3.55 %              |     96.45 %      |         0.7429         | **56.83 %** (`416/732`) aceptadas como `metal`  |
-| `clothes` |     5,061      |             12.15 %             |     87.85 %      |         0.6531         | Alta similitud textural con `paper` / `plastic` |
-| `shoes`   |     1,803      |             12.65 %             |     87.35 %      |         0.6594         | Objetos volumétricos fuera de dominio           |
-| `trash`   |      500       |             11.40 %             |     88.60 %      |         0.6487         | Residuos heterogéneos no valorizables           |
-
-- **Limitación identificada:** Un umbral $\tau$ calibrado para conservar el 95 % de cobertura ID ($\tau = 0.4074$) resulta insuficiente para frenar la sobreconfianza _softmax_ ante objetos OOD, particularmente pilas cilíndricas (`battery`), que comparten apariencia metálica con latas. En `baseline_tl` ($\tau = 0.5498$), el rechazo OOD asciende a \~29 % y la confusión `battery -> metal` se reduce a \~21 %, confirmando que mayor separabilidad semántica mejora la detección de anomalías.
+- **Análisis de confusión (Figura 1: `results/matriz_confusion_clase_seed42.png`):** `cardboard` (`0.9004`), `biological` (`0.8610`) y `paper` (`0.8552`) concentran el mejor desempeño. Las confusiones principales ocurren entre `metal` (`0.6226`), `plastic` (`0.6783`) y `glass` (`0.6844`) debido a reflejos especulares y transparencias.
+- **Exactitud operativa binaria por contenedor:** Al agrupar las 6 categorías en destino operativo (`Orgánico` vs `Inorgánico Reciclable`, perfiles `binario` y `cdmx_2026`), `modelo_clase_seed42.keras` alcanza **94.70 % (733/774)** de acierto de contenedor, ya que la mayoría de los errores ocurre entre materiales reciclables sin contaminar el flujo orgánico.
 
 ---
 
-## 5. Evaluación de _Domain Shift_ en Campo (`data/real_world/`)
+## 4. Evaluación Ciega _Out-Of-Distribution_ (OOD, $N = 8,082$)
 
-El módulo `src/evaluate.py` incluye el pipeline de validación en condiciones reales (`evaluate_real_world_shift`), diseñado para procesar fotografías capturadas directamente con cámara móvil (`data/real_world/<clase>/`) y calcular exactitud bruta, **intervalos de confianza de Wilson al 95 %**, cobertura al umbral $\tau$ y exactitud selectiva, además de la tasa de rechazo sobre escenas reales fuera de clase (`fondo_vacio`, `manos`, `otros_real`).
+### Tabla 4. Tasa de rechazo OOD (`desconocido`) y confianza media con $\tau$ calibrado al 95 % de cobertura ID
+
+| Clase OOD | Imágenes ($N$) | `clase` (seed 42) Rechazo | `clase` (seed 42) Conf. Media | `mejorada` (seed 777) Rechazo | `baseline_tl` (seed 42) Rechazo |
+| :-------- | :------------: | :-----------------------: | :---------------------------: | :---------------------------: | :-----------------------------: |
+| `battery` |      736       |          3.94 %           |            0.7642             |            2.85 %             |             30.16 %             |
+| `clothes` |     5,051      |          10.95 %          |            0.6615             |            12.16 %            |             36.27 %             |
+| `shoes`   |     1,800      |          10.50 %          |            0.6661             |            10.67 %            |             33.44 %             |
+| `trash`   |      495       |          5.05 %           |            0.7314             |            7.47 %             |             24.04 %             |
+
+### Tabla 5. Falsa aceptación crítica de pilas (`battery`) clasificadas como `metal`
+
+| Modelo (Semilla)     | Umbral $\tau$ | `battery` Rechazada | `battery` $\rightarrow$ `metal` (Conteo / %) |
+| :------------------- | :-----------: | :-----------------: | :------------------------------------------: |
+| `clase` (`42`)       |    0.4074     |       3.94 %        |           **348 / 736 (47.28 %)**            |
+| `clase` (`123`)      |    0.3296     |       1.77 %        |             457 / 736 (62.09 %)              |
+| `clase` (`777`)      |    0.3596     |       3.26 %        |             317 / 736 (43.07 %)              |
+| `mejorada` (`42`)    |    0.3098     |       1.36 %        |             433 / 736 (58.83 %)              |
+| `mejorada` (`123`)   |    0.3021     |       1.77 %        |             382 / 736 (51.90 %)              |
+| `mejorada` (`777`)   |    0.3663     |       2.85 %        |             440 / 736 (59.78 %)              |
+| `baseline_tl` (`42`) |    0.5498     |       30.16 %       |           **191 / 736 (25.95 %)**            |
+
+- **Limitación medida:** Calibrar $\tau$ exclusivamente con datos ID al 95 % de cobertura deja umbrales bajos (`0.30–0.41`) en las CNN propias, provocando que entre **43.1 % y 62.1 %** de las pilas (`battery`) sean aceptadas como `metal`. Esto confirma la necesidad de señalización física preventiva para pilas y electrónicos en puntos de acopio.
+
+---
+
+## 5. Evaluación de _Domain Shift_ en Entorno Real (`data/real_world/`)
+
+`src/evaluate.py` evalúa fotografías propias tomadas con cámara móvil (`data/real_world/<clase>/`) calculando exactitud bruta, **intervalos de confianza de Wilson al 95 %**, cobertura al umbral $\tau$, exactitud selectiva y tasa de rechazo en `fondo_vacio`, `manos` y `otros_real`, registrando los resultados en el bloque `real_world_domain_shift` de `results/metricas_reporte_*.json`.

@@ -1,6 +1,6 @@
 # Aplicación de demostración en vivo / por captura con OpenCV para EcoSort-CNN.
-# - Apunta por defecto al modelo recomendado (`modelo_clase_seed777.keras`).
-# - Envuelve texto largo en dos líneas para evitar truncamiento en bordes.
+# - Apunta por defecto al modelo principal (`modelo_clase_seed42.keras`).
+# - Panel superior compacto con texto envuelto en hasta dos líneas.
 # - Suaviza probabilidades en modo continuo mediante promedio móvil de 5 frames.
 # - Permite salir con 'q' o 'ESC'.
 
@@ -11,7 +11,6 @@ import textwrap
 from collections import deque
 from pathlib import Path
 
-# Para el usuario con linux NixOS, necesario para que se carge la interfaz
 if sys.platform.startswith("linux"):
     os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
 
@@ -44,10 +43,10 @@ def draw_overlay(frame, result: dict, mode_text: str):
     color = (0, 165, 255) if is_unk else (46, 204, 113)
 
     action_text = f"Destino [{result['profile']}]: {result['container_action']}"
-    max_chars = max(45, int(w / 10))
+    max_chars = max(50, int(w / 9.5))
     wrapped_lines = textwrap.wrap(action_text, width=max_chars)[:2]
 
-    panel_height = 105 + (22 * max(1, len(wrapped_lines)))
+    panel_height = 78 + (18 * max(1, len(wrapped_lines)))
     overlay = annotated.copy()
     cv2.rectangle(overlay, (0, 0), (w, panel_height), (20, 20, 20), -1)
     cv2.addWeighted(overlay, 0.74, annotated, 0.26, 0, annotated)
@@ -56,27 +55,27 @@ def draw_overlay(frame, result: dict, mode_text: str):
     cv2.putText(
         annotated,
         title,
-        (15, 32),
+        (12, 26),
         cv2.FONT_HERSHEY_SIMPLEX,
-        0.70,
+        0.64,
         color,
         2,
         cv2.LINE_AA,
     )
 
-    y_pos = 62
+    y_pos = 50
     for line in wrapped_lines:
         cv2.putText(
             annotated,
             line,
-            (15, y_pos),
+            (12, y_pos),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.50,
+            0.46,
             (240, 240, 240),
             1,
             cv2.LINE_AA,
         )
-        y_pos += 22
+        y_pos += 18
 
     controls = (
         f"Modo: {mode_text} | [C] Capturar  [L] Live ON/OFF  [S] Guardar  [Q/ESC] Salir"
@@ -84,9 +83,9 @@ def draw_overlay(frame, result: dict, mode_text: str):
     cv2.putText(
         annotated,
         controls,
-        (15, y_pos + 8),
+        (12, y_pos + 6),
         cv2.FONT_HERSHEY_SIMPLEX,
-        0.46,
+        0.42,
         (180, 180, 180),
         1,
         cv2.LINE_AA,
@@ -97,12 +96,12 @@ def draw_overlay(frame, result: dict, mode_text: str):
 def main():
     parser = argparse.ArgumentParser(description="Demo OpenCV EcoSort-CNN")
     parser.add_argument(
-        "--model", type=str, default=str(MODELS_DIR / "modelo_clase_seed777.keras")
+        "--model", type=str, default=str(MODELS_DIR / "modelo_clase_seed42.keras")
     )
     parser.add_argument(
         "--calibration",
         type=str,
-        default=str(MODELS_DIR / "calibration_clase_seed777.json"),
+        default=str(MODELS_DIR / "calibration_clase_seed42.json"),
     )
     parser.add_argument(
         "--profile", type=str, default="cdmx_2026", choices=["binario", "cdmx_2026"]

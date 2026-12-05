@@ -1,59 +1,58 @@
-# Problemática Ambiental y Alcance del Sistema — EcoSort-CNN
+# Problemática Ambiental, Objetivo e Impacto — EcoSort-CNN
 
 ## 1. Contexto de los Residuos Sólidos Urbanos en México
 
-La gestión integral de los Residuos Sólidos Urbanos (RSU) constituye uno de los principales desafíos ambientales y operativos en las ciudades de México. De acuerdo con los reportes oficiales de presentación del **Diagnóstico Básico para la Gestión Integral de los Residuos (DBGIR 2026)** de la Secretaría de Medio Ambiente y Recursos Naturales (SEMARNAT, mayo de 2026):
+La gestión integral de los Residuos Sólidos Urbanos (RSU) constituye uno de los retos ambientales y operativos más críticos en las zonas urbanas de México. De acuerdo con los datos oficiales presentados en el **Diagnóstico Básico para la Gestión Integral de los Residuos (DBGIR 2026)** de la Secretaría de Medio Ambiente y Recursos Naturales (SEMARNAT, mayo de 2026):
 
 - **Generación nacional diaria:** México genera aproximadamente **139,902 toneladas de RSU al día**.
-- **Generación per cápita:** El promedio nacional se ubica alrededor de **1.08 kg/hab/día** (`1.076 kg/hab/día`).
-- **Fracción susceptible de aprovechamiento:** Cerca del **31.56 %** de los residuos generados corresponde a materiales valorizables (papel, cartón, plásticos, vidrio y metales).
+- **Generación per cápita:** El promedio nacional se sitúa en **1.076 kg/hab/día** (~**1.08 kg/hab/día**).
+- **Fracción susceptible de aprovechamiento:** Alrededor del **31.56 %** de los residuos generados corresponde a materiales valorizables (papel, cartón, plásticos, vidrio y metales).
 
-### Problema Operativo: Contaminación Cruzada en Origen
-
-Cuando los residuos reciclables se mezclan con materia orgánica (restos de comida, líquidos y residuos biodegradables), materiales fibrosos como el papel y el cartón absorben humedad y grasas, degradando su calidad y reduciendo su tasa real de reciclaje. De igual forma, el ingreso de residuos peligrosos o de manejo especial (como pilas y baterías) en contenedores convencionales representa un riesgo químico y operativo en plantas de separación.
+En la práctica operativa, cuando estos materiales valorizables se depositan mezclados con materia orgánica (restos de alimentos y líquidos), el papel y el cartón absorben humedad y grasas, reduciendo su calidad técnica para el reciclaje. Paralelamente, la presencia de residuos peligrosos o de manejo especial (como pilas y baterías) en los contenedores domésticos representa un riesgo químico en las plantas de separación.
 
 ---
 
-## 2. Solución Implementada y Alcance del Sistema
+## 2. Objetivo General e Impacto Esperado
 
-**EcoSort-CNN** implementa un clasificador visual ligero (`140 × 140` píxeles RGB) basado en Redes Neuronales Convolucionales (CNN) diseñadas desde cero, orientado a asistir en la separación preliminar en puntos de acopio domésticos y escolares mediante cámara convencional.
-
-### 2.1 Categorías Activas (_In-Distribution_, ID)
-
-El modelo opera sobre **6 clases visuales** representativas de los principales flujos domésticos separables mediante imagen RGB:
-
-| Clase ID     | Materiales Comprendidos                                          | Destino (`binario`) | Destino (`cdmx_2026`)                   |
-| :----------- | :--------------------------------------------------------------- | :------------------ | :-------------------------------------- |
-| `biological` | Restos de alimentos, cáscaras, residuos orgánicos biodegradables | Orgánico            | Orgánico (Contenedor Verde)             |
-| `cardboard`  | Cajas y empaques de cartón corrugado o rígido                    | Inorgánico          | Inorgánico Reciclable (Contenedor Gris) |
-| `glass`      | Envases y botellas de vidrio (transparente, ámbar y verde)       | Inorgánico          | Inorgánico Reciclable (Contenedor Gris) |
-| `metal`      | Latas de aluminio, envases metálicos y hojalata                  | Inorgánico          | Inorgánico Reciclable (Contenedor Gris) |
-| `paper`      | Hojas, periódicos, revistas y papel limpio                       | Inorgánico          | Inorgánico Reciclable (Contenedor Gris) |
-| `plastic`    | Botellas PET, envases rígidos y empaques plásticos               | Inorgánico          | Inorgánico Reciclable (Contenedor Gris) |
-
-### 2.2 Categorías Externas (_Out-Of-Distribution_, OOD) y Abstención
-
-Para evaluar el comportamiento del modelo ante objetos ajenos a su entrenamiento sin introducir sesgos en el aprendizaje, se aislaron **4 categorías externas** (`8,096` imágenes en total):
-
-- **`battery` (732 imágenes):** Residuo peligroso / de manejo especial. Por su carcasa metálica y forma cilíndrica, presenta alta similitud visual con latas (`metal`), por lo que la interfaz despliega una advertencia explícita para su canalización a centros de acopio especiales.
-- **`clothes` (5,061 imágenes) y `shoes` (1,803 imágenes):** Textiles y calzado empleados como prueba ciega OOD al no formar parte de las 6 clases entrenadas.
-- **`trash` (500 imágenes):** Residuos mezclados sin firma visual homogénea.
-
-En inferencia, si la probabilidad máxima _softmax_ es inferior al umbral calibrado $\tau$ ($\max_k P(y = k \mid x) < \tau$), el sistema se abstiene y clasifica la captura como **`"desconocido"`**.
-
-### 2.3 Delimitación del Perfil `cdmx_2026`
-
-La norma de separación vigente en la Ciudad de México (desde enero de 2026) establece **tres flujos**:
-
-1. **Contenedor Verde:** Residuos Orgánicos.
-2. **Contenedor Gris:** Residuos Inorgánicos Reciclables (incluyendo papel, cartón, plástico, vidrio, metales y textiles).
-3. **Contenedor Naranja:** Residuos Inorgánicos No Reciclables (sanitarios, colillas, envolturas metalizadas compuestas, etc.).
-
-En `EcoSort-CNN`, el perfil `cdmx_2026` automatiza la asignación entre los contenedores **Verde** (`biological`) y **Gris** (`cardboard`, `glass`, `metal`, `paper`, `plastic`), delegando materiales no incluidos en el modelo visual (textiles y fracciones no reciclables) al estado **`"desconocido"`** para inspección manual.
+- **Objetivo general:** Desarrollar y evaluar un sistema de visión artificial basado en Redes Neuronales Convolucionales (CNN) entrenadas desde cero que clasifique imágenes de residuos sólidos urbanos en seis categorías (`biological`, `cardboard`, `glass`, `metal`, `paper`, `plastic`), para apoyar la separación preliminar en origen entre residuos orgánicos y reciclables mediante perfiles configurables y detección de incertidumbre, reportando de manera transparente su desempeño, latencia y límites ante objetos fuera de dominio.
+- **Impacto esperado:**
+  - **Impacto ambiental:** Disminuir la contaminación cruzada de materiales reciclables con residuos orgánicos en puntos de acopio domésticos y escolares, preservando la calidad de los materiales valorizables y alertando sobre residuos peligrosos (como pilas) que requieren acopio especializado.
+  - **Impacto educativo:** Orientar a los usuarios en tiempo real sobre el destino correcto de cada residuo conforme a esquemas vigentes de separación en origen (`binario` y `cdmx_2026`).
 
 ---
 
-## 3. Referencias Bibliográficas (APA 7)
+## 3. Alcance Técnico del Sistema
 
-- Gobierno de la Ciudad de México / Secretaría del Medio Ambiente (SEDEMA). (2025). _Lineamientos para la separación de residuos sólidos urbanos en la Ciudad de México (esquema Verde, Gris y Naranja 2026)_. SEDEMA CDMX.
-- Secretaría de Medio Ambiente y Recursos Naturales (SEMARNAT). (2026). _Diagnóstico Básico para la Gestión Integral de los Residuos (DBGIR 2026)_. Gobierno de México.
+### 3.1 Clases Activas (_In-Distribution_, ID)
+
+El sistema clasifica **6 categorías visuales** separables mediante cámara RGB estándar (`140 × 140` píxeles):
+
+| Clase ID     | Descripción de Materiales                                        | Perfil `binario` | Perfil `cdmx_2026`                      |
+| :----------- | :--------------------------------------------------------------- | :--------------- | :-------------------------------------- |
+| `biological` | Restos de alimentos, cáscaras, residuos orgánicos biodegradables | Orgánico         | Orgánico (Contenedor Verde)             |
+| `cardboard`  | Cajas y empaques de cartón corrugado o rígido                    | Inorgánico       | Inorgánico Reciclable (Contenedor Gris) |
+| `glass`      | Envases y botellas de vidrio (transparente, ámbar y verde)       | Inorgánico       | Inorgánico Reciclable (Contenedor Gris) |
+| `metal`      | Latas de aluminio, envases metálicos y hojalata                  | Inorgánico       | Inorgánico Reciclable (Contenedor Gris) |
+| `paper`      | Hojas, periódicos, revistas y papel limpio                       | Inorgánico       | Inorgánico Reciclable (Contenedor Gris) |
+| `plastic`    | Botellas PET, envases rígidos y empaques plásticos               | Inorgánico       | Inorgánico Reciclable (Contenedor Gris) |
+
+### 3.2 Clases Excluidas (_Out-Of-Distribution_, OOD) y Abstención
+
+Se reservaron **4 categorías externas** (`8,082` imágenes limpias tras deduplicación) exclusivamente para evaluación ciega fuera de distribución:
+
+- **`battery` (736 imágenes):** Residuo peligroso / de manejo especial con carcasa metálica.
+- **`clothes` (5,051 imágenes) y `shoes` (1,800 imágenes):** Textiles y calzado fuera del dominio de 6 materiales.
+- **`trash` (495 imágenes):** Residuos mezclados o no valorizables.
+
+Cuando la confianza máxima _softmax_ es inferior al umbral calibrado ($\max_k P(y=k \mid x) < \tau$), el sistema responde **`"desconocido"`** e instruye verificación manual.
+
+### 3.3 Alcance frente al Esquema CDMX 2026
+
+La regulación vigente en la Ciudad de México (enero de 2026) establece **tres flujos**: **Verde** (Orgánico), **Gris** (Inorgánico Reciclable, que incluye textiles) y **Naranja** (Inorgánico No Reciclable). Dado que `EcoSort-CNN` reconoce 6 materiales visuales, el perfil `cdmx_2026` cubre explícitamente los contenedores **Verde** y **Gris**, delegando objetos no entrenados al estado de abstención **`"desconocido"`**.
+
+---
+
+## 4. Referencias (Formato APA 7)
+
+- Congreso de la Ciudad de México. (2025, 24 de diciembre). _Ley de Residuos Sólidos del Distrito Federal (última reforma publicada en la Gaceta Oficial de la Ciudad de México)_. Procuraduría Ambiental y del Ordenamiento Territorial (PAOT). <https://paot.org.mx/centro/leyes/df/pdf/2026/LEY%20DE%20RESIDUOS%20SOLIDOS%20DE%20LA%20CIUDAD%20DE%20MEXICO%2024_12_2025.pdf>
+- Secretaría de Medio Ambiente y Recursos Naturales (SEMARNAT). (2026, mayo). _Diagnóstico Básico para la Gestión Integral de los Residuos (DBGIR 2026)_. Gobierno de México. <https://www.proyectosmexico.gob.mx/como-invertir-en-infraestructura-en-mexico/ciclo-inversion/residuos-solidos/>
