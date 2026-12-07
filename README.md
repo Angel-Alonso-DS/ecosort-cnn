@@ -4,7 +4,7 @@ Sistema de visión artificial basado en Redes Neuronales Convolucionales (CNN) e
 
 ## Problemática, Objetivo e Impacto
 
-De acuerdo con el **Diagnóstico Básico para la Gestión Integral de los Residuos (DBGIR 2026)** de la SEMARNAT (mayo de 2026), México genera aproximadamente **139,902 toneladas diarias de residuos sólidos urbanos** (**1.076 kg/hab/día**), de las cuales **31.56 %** corresponde a materiales susceptibles de aprovechamiento que pierden calidad al contaminarse con materia orgánica.
+De acuerdo con el **Diagnóstico Básico para la Gestión Integral de los Residuos (DBGIR 2026)** de la SEMARNAT (mayo de 2026), México genera aproximadamente **139,902 toneladas diarias de residuos sólidos urbanos** (**1.076 kg/hab/día**), de las cuales **36.26 %** corresponde a materiales susceptibles de aprovechamiento que pierden calidad al contaminarse con materia orgánica.
 
 * **Objetivo general:** Desarrollar y evaluar un sistema de visión artificial basado en CNN entrenadas desde cero que clasifique imágenes de residuos en seis categorías (`biological`, `cardboard`, `glass`, `metal`, `paper`, `plastic`), para apoyar la separación en origen entre residuos orgánicos y reciclables, reportando su desempeño, latencia y límites ante objetos fuera de dominio.
 * **Impacto esperado:** Reducir la contaminación cruzada de materiales reciclables con materia orgánica y orientar a los usuarios en tiempo real conforme a los esquemas de separación vigentes (`binario` y `cdmx_2026`, flujos Verde y Gris).
