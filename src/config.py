@@ -91,19 +91,19 @@ TARGET_ID_COVERAGE = 0.95  # Cobertura objetivo en validación ID para calibrar 
 # Perfiles configurables de separación de contenedores
 CONTAINER_PROFILES = {
     "binario": {
-        "biological": "Orgánico",
-        "cardboard": "Inorgánico",
-        "glass": "Inorgánico",
-        "metal": "Inorgánico",
-        "paper": "Inorgánico",
-        "plastic": "Inorgánico",
+        "biological": "Organico",
+        "cardboard": "Inorganico",
+        "glass": "Inorganico",
+        "metal": "Inorganico",
+        "paper": "Inorganico",
+        "plastic": "Inorganico",
     },
     "cdmx_2026": {
-        "biological": "Orgánico (Contenedor Verde)",
-        "cardboard": "Inorgánico Reciclable (Contenedor Gris)",
-        "glass": "Inorgánico Reciclable (Contenedor Gris)",
-        "metal": "Inorgánico Reciclable (Contenedor Gris)",
-        "paper": "Inorgánico Reciclable (Contenedor Gris)",
-        "plastic": "Inorgánico Reciclable (Contenedor Gris)",
+        "biological": "Organico (Contenedor Verde)",
+        "cardboard": "Inorganico Reciclable (Contenedor Gris)",
+        "glass": "Inorganico Reciclable (Contenedor Gris)",
+        "metal": "Inorganico Reciclable (Contenedor Gris)",
+        "paper": "Inorganico Reciclable (Contenedor Gris)",
+        "plastic": "Inorganico Reciclable (Contenedor Gris)",
     },
 }

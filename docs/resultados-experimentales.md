@@ -87,6 +87,22 @@ La deduplicación global (dHash 64-bit, distancia de Hamming $\le 4$) eliminó *
 
 ---
 
-## 5. Evaluación de _Domain Shift_ en Entorno Real (`data/real_world/`)
+## 5. Evaluación de *Domain Shift* en Entorno Real (`data/real_world/`, $N = 108$)
 
-`src/evaluate.py` evalúa fotografías propias tomadas con cámara móvil (`data/real_world/<clase>/`) calculando exactitud bruta, **intervalos de confianza de Wilson al 95 %**, cobertura al umbral $\tau$, exactitud selectiva y tasa de rechazo en `fondo_vacio`, `manos` y `otros_real`, registrando los resultados en el bloque `real_world_domain_shift` de `results/metricas_reporte_*.json`.
+Se evaluó el desempeño fuera de laboratorio mediante **108 fotografías propias** tomadas con cámara móvil ($n = 18$ por cada una de las 6 categorías activas) en condiciones domésticas reales, calculando intervalos de confianza de Wilson al 95 %:
+
+### Tabla 6. Desempeño en captura real (`data/real_world/`, $N = 108$, $n = 18$ por clase)
+
+| Clase Real ($n=18$) | `clase` (seed 42) Acc. Bruta | IC Wilson 95 % (`clase` 42) | `mejorada` (seed 777) Acc. Bruta | `baseline_tl` (seed 42) Acc. Bruta |
+| :--- | :---: | :---: | :---: | :---: |
+| **`cardboard`** | **77.78 %** (14/18) | `[54.78 %, 91.00 %]` | 66.67 % (12/18) | **88.89 %** (16/18) |
+| **`biological`** | **61.11 %** (11/18) | `[38.62 %, 79.70 %]` | **66.67 %** (12/18) | **72.22 %** (13/18) |
+|| **`metal`** | **38.89 %** (7/18) | `[20.30 %, 61.38 %]` | 16.67 % (3/18) | 27.78 % (5/18) |
+| **`plastic`** | **38.89 %** (7/18) | `[20.30 %, 61.38 %]` | 27.78 % (5/18) | **66.67 %** (12/18) |
+| **`glass`** | 16.67 % (3/18) | `[5.84 %, 39.22 %]` | 5.56 % (1/18) | 27.78 % (5/18) |
+| **`paper`** | 11.11 % (2/18) | `[3.10 %, 32.80 %]` | 11.11 % (2/18) | 27.78 % (5/18) |
+| **Global ($N=108$)** | **40.74 %** (44/108) | `[31.95 %, 50.17 %]` | **32.41 %** (35/108) | **51.85 %** (56/108) |
+
+* **Análisis de *Domain Shift*:** Frente al `77.65 %` obtenido en `ID-Test`, la exactitud global en entorno real desciende a **40.74 %** (`IC 95 %: [31.95 %, 50.17 %]`) en `clase` seed 42 (y **51.85 %** en `baseline_tl`). Mientras que materiales con textura y color distintivos como `cardboard` (`77.78 %`) y `biological` (`61.11 %`) mantienen buena generalización, materiales transparentes o blancos (`glass` `16.67 %`, `paper` `11.11 %`) sufren caída por reflejos especulares y fondos domésticos no uniformes, evidenciando la necesidad de un fondo controlado en el punto de captura o *fine-tuning* con datos locales.
+
+
