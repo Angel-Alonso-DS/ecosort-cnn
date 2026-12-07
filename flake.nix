@@ -56,6 +56,8 @@
           export LD_LIBRARY_PATH="/run/opengl-driver/lib:${pkgs.lib.makeLibraryPath runtimeLibs}:$LD_LIBRARY_PATH"
           export XLA_FLAGS="--xla_gpu_cuda_data_dir=${cudaToolkit}"
           export QT_QPA_PLATFORM="xcb"
+          export PATH="$VIRTUAL_ENV/bin:$PATH"
+          export VIRTUAL_ENV="$PWD/.venv"
           echo "Entorno EcoSort-CNN listo (CUDA 12 + XLA + OpenCV XCB)."
         '';
       };
