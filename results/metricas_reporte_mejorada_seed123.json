@@ -89,13 +89,78 @@
     }
   },
   "real_world_domain_shift": {
-    "status": "Carpeta data/real_world/ no encontrada (pendiente de capturas propias)"
+    "total_in_distribution_real": 108,
+    "overall_coverage_at_tau": 0.8519,
+    "overall_selective_accuracy": 0.3913,
+    "per_class": {
+      "biological": {
+        "n": 18,
+        "raw_accuracy": 0.5,
+        "raw_wilson_95_ci": [
+          0.2903,
+          0.7097
+        ],
+        "coverage_at_tau": 0.9444,
+        "selective_accuracy": 0.5294
+      },
+      "cardboard": {
+        "n": 18,
+        "raw_accuracy": 0.6667,
+        "raw_wilson_95_ci": [
+          0.4375,
+          0.8372
+        ],
+        "coverage_at_tau": 0.9444,
+        "selective_accuracy": 0.6471
+      },
+      "glass": {
+        "n": 18,
+        "raw_accuracy": 0.1111,
+        "raw_wilson_95_ci": [
+          0.031,
+          0.328
+        ],
+        "coverage_at_tau": 0.8889,
+        "selective_accuracy": 0.125
+      },
+      "metal": {
+        "n": 18,
+        "raw_accuracy": 0.2778,
+        "raw_wilson_95_ci": [
+          0.125,
+          0.5087
+        ],
+        "coverage_at_tau": 0.7222,
+        "selective_accuracy": 0.3846
+      },
+      "paper": {
+        "n": 18,
+        "raw_accuracy": 0.1111,
+        "raw_wilson_95_ci": [
+          0.031,
+          0.328
+        ],
+        "coverage_at_tau": 0.8333,
+        "selective_accuracy": 0.0667
+      },
+      "plastic": {
+        "n": 18,
+        "raw_accuracy": 0.5,
+        "raw_wilson_95_ci": [
+          0.2903,
+          0.7097
+        ],
+        "coverage_at_tau": 0.7778,
+        "selective_accuracy": 0.5714
+      }
+    },
+    "real_world_ood": {}
   },
   "cpu_latency_benchmark": {
     "device": "CPU:0 (batch=1, tensor forward pass)",
     "runs": 100,
-    "median_ms": 40.59,
-    "p95_ms": 43.06,
-    "mean_ms": 40.72
+    "median_ms": 38.87,
+    "p95_ms": 40.5,
+    "mean_ms": 38.75
   }
 }
