@@ -8,7 +8,7 @@
 | 2 | Jesús Isaías Estrada Flores | 4:30–9:30 | Tabla 2, Figura 2, Tabla 3 |
 | 3 | Angel Manuel Alonso Gómez | 9:30–14:30 | Figura 1 (pipeline), Tabla 4, Figura 3, demo en vivo |
 
-**Control de tiempo:** el guion hablado suma ~1,400 palabras (~10 min a 140 palabras por minuto), más la demo en vivo y las pausas: ≈ 12–13 min. Cronométrenlo; si pasa de 15, recorten primero los cierres individuales.
+**Control de tiempo:** el guion hablado suma ~1,400 palabras (~10 min a 140 palabras por minuto), más la demo en vivo y las pausas: ≈ 12–13 min. Cronométrenlo; si pasa de 15, acorten primero los cierres.
 
 Regla de la rúbrica: toda tabla y figura va **numerada, con epígrafe**, y se **menciona en voz alta** ("como muestra la Tabla 2…").
 
@@ -38,7 +38,7 @@ Regla de la rúbrica: toda tabla y figura va **numerada, con epígrafe**, y se *
 
 ---
 
-## Bloque 2 — Jesús Isaías (~470 palabras, con su cierre)
+## Bloque 2 — Jesús Isaías (~370 palabras)
 
 **[4:30 · Diseño experimental] (50 s)**
 "Gracias, Alan. Yo explico cómo medimos el desempeño. Comparamos tres modelos: **clase**, una CNN de tres bloques; **mejorada**, una CNN de cuatro bloques; y **baseline_tl**, una referencia con transfer learning sobre MobileNetV2. Las dos CNN propias se entrenaron con tres semillas, 42, 123 y 777, para no depender de una sola corrida. El conjunto de datos se parte de forma determinista en 3,605 imágenes de entrenamiento, 772 de validación y 774 de prueba (**Tabla 1**)."
@@ -57,12 +57,9 @@ Regla de la rúbrica: toda tabla y figura va **numerada, con epígrafe**, y se *
 
 **[9:30 · Transición]** "Con estos límites claros, Angel explica la arquitectura y prueba el sistema con fotos propias."
 
-**Cierre de Jesús (1 min, borrador; ajústalo a tu experiencia)**
-"Aprendí que una diferencia pequeña entre modelos no significa nada si no se repite con varias semillas. Lo más difícil fue limpiar los duplicados sin perder datos útiles. Y lo relevante: el modelo más pequeño, hecho desde cero, resulta cinco veces más rápido que el de transfer learning, aunque menos exacto."
-
 ---
 
-## Bloque 3 — Angel (~410 palabras, con su cierre)
+## Bloque 3 — Angel (~330 palabras)
 
 **[9:30 · Figura 1] Arquitectura reproducible (1 min 15 s)**
 "Gracias, Jesús. Yo presento cómo está construido el sistema. La **Figura 1** muestra el pipeline: un `split_data` determinista, un generador de imágenes con interpolación bilineal, las CNN clase y mejorada, la calibración del umbral τ y la aplicación en OpenCV. Las rutas, el tamaño de imagen de 140 por 140 y los hiperparámetros están centralizados en un solo archivo, `config.py`, y las librerías tienen versiones fijas en `requirements.txt`: TensorFlow 2.21, Keras 3.13, NumPy y OpenCV."
@@ -74,13 +71,27 @@ Regla de la rúbrica: toda tabla y figura va **numerada, con epígrafe**, y se *
 "Para probar el sistema fuera del dataset tomamos **108 fotos propias**, 18 por clase. En la **Tabla 4** vemos que la exactitud total baja a **40.74 %**, con un intervalo de Wilson al 95 % de 32 a 50 %, contra 77.65 % en el conjunto de prueba. Por clase: cardboard 77.78 %, biological 61.11 %, metal y plastic 38.89 %, glass 16.67 % y paper 11.11 %. Con el umbral τ el sistema contesta en el 80.56 % de los casos y acierta el 43.68 % de esas respuestas. No medimos la causa, pero probablemente influyen la iluminación, los fondos y la cámara, distintos a los del dataset público. Además, la tasa de rechazo con fotos de fondo vacío o manos quedó **pendiente**, porque no alcanzamos a capturarlas. Preferimos reportar esta caída con claridad antes que ocultarla."
 
 **[13:15 · Demo en vivo y Figura 3] (1 min 15 s)**
-"Ahora la demostración. Corremos `python demo/app_opencv.py --profile cdmx_2026`. El sistema muestra la clase, la confianza y el contenedor: Verde para orgánicos y Gris para reciclables. Probamos una imagen de cada clase, y si la confianza está bajo el umbral, responde 'desconocido' en lugar de adivinar. La **Figura 3** es una captura de esta demo."
+"Ahora la demostración. Corremos `python demo/app_opencv.py --profile cdmx_2026`. (Antes de grabar: tener listas 6 imágenes, una por clase, y 1 o 2 de fuera de clase.) El sistema muestra la clase, la confianza y el contenedor: Verde para orgánicos y Gris para reciclables. Probamos una imagen de cada una de las seis clases y después un objeto que el modelo no conoce, como una pila o una prenda de ropa: si la confianza está bajo el umbral, responde 'desconocido' en lugar de adivinar. La **Figura 3** es una captura de esta demo."
 
 **[14:30 · Cierre del bloque] (15 s)**
-"Con esto cerramos la parte técnica. Sigue el minuto final de cada uno."
+"Con esto cerramos la parte técnica. Sigue el cierre del equipo."
 
-**Cierre de Angel (1 min, borrador; ajústalo a tu experiencia)**
+---
+
+## Cierre del video (≈3 min, 1 min por persona)
+
+Cada integrante dice: **a) qué aprendió, b) cuál fue su mayor reto y c) un suceso relevante**. Los textos son borradores: cada quien debe ajustarlos a su experiencia real y decirlos con sus palabras.
+
+**1. Alan (≈1 min)**
+"Aprendí que una cifra citada en un README no es una cifra verificada: al revisar el DBGIR 2026 en el PDF oficial encontramos que la fracción aprovechable es 36.26 %, no 31.56 %, y lo corregimos con la página exacta. Lo más difícil fue distinguir qué mide cada porcentaje: generación total, fracción aprovechable y recolección separada. Lo relevante: con fotos propias la exactitud bajó de 77.65 % a 40.74 %, y eso nos obliga a ser honestos sobre los límites del sistema."
+
+**2. Jesús Isaías (≈1 min)**
+"Aprendí que una diferencia pequeña entre modelos no significa nada si no se repite con varias semillas. Lo más difícil fue limpiar los duplicados sin perder datos útiles. Y lo relevante: el modelo más pequeño, hecho desde cero, resulta cinco veces más rápido que el de transfer learning, aunque menos exacto."
+
+**3. Angel (≈1 min)**
 "Aprendí que un modelo bueno en el conjunto de prueba puede fallar con fotos propias, y que eso se tiene que medir y reportar. Lo más difícil fue mantener igual el preprocesamiento en entrenamiento, evaluación y demo. Lo relevante: con fotos reales la exactitud bajó de 77.65 % a 40.74 %, y eso define el trabajo futuro: más datos propios y fotos de fondo vacío y manos."
+
+**Cierre final (10 s, cualquiera de los tres):** "Gracias por su atención. El código, los datos y este video están en el repositorio del equipo."
 
 ---
 
@@ -96,9 +107,3 @@ Regla de la rúbrica: toda tabla y figura va **numerada, con epígrafe**, y se *
 
 
 ---
-
-## Cierre sugerido para el video (3 min, 1 min por persona)
-
-Cada integrante dice: qué aprendió, qué fue lo más difícil y qué suceso relevante vivió.
-
-**Alan (borrador, ajústalo con tu experiencia):** "Aprendí que una cifra citada en un README no es una cifra verificada: al revisar el DBGIR 2026 en el PDF oficial encontramos que la fracción aprovechable es 36.26 %, no 31.56 %, y lo corregimos con la página exacta. Lo más difícil fue distinguir qué mide cada porcentaje: generación total, fracción aprovechable y recolección separada. Lo relevante: con fotos propias la exactitud bajó de 77.65 % a 40.74 %, y eso nos obliga a ser honestos sobre los límites del sistema."
